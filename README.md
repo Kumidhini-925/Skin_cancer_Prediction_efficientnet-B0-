@@ -1,41 +1,63 @@
-# Multi-Model Deep Feature Fusion for Skin Lesion and Melanoma Classification
+# Skin Cancer Prediction Using EfficientNet-B0 and VGG16
 
-An advanced computer vision and medical imaging system built in Google Colab utilizing TensorFlow and Keras to automate the multi-class categorization of dermatological diseases. The architecture optimizes classification boundaries by extracting and merging features from multiple pre-trained deep convolutional neural network (CNN) backbones.
+A deep learning project that classifies skin lesion images as **benign** or **malignant**. It combines features from two pre-trained networks, EfficientNet-B0 and VGG16, using TensorFlow and Keras in Google Colab.
 
-## 📊 Dataset Profile
+> **Note:** This is a learning project. It is not a medical tool and must not be used for diagnosis.
 
-The model is trained and evaluated using the **ISIC (International Skin Imaging Collaboration) Archive dataset**. The project assumes a structured cloud-directory organization map integrated via Google Drive.
+## Results
 
-* **Root Path Configuration:** `/content/drive/MyDrive/isic_dataset/`
-* **Sub-Directory Splits:** * `train/` — Categorized into class-specific folders used for feature learning and weight adjustment.
-  * `test/` — Held-out target evaluation folders to compute generalizability metrics.
-* **Target Diagnostic Classes Implemented:**
-  1. Melanoma (MEL)
-  2. Melanocytic Nevus / Moles (NV)
-  3. Basal Cell Carcinoma (BCC)
-  4. Actinic Keratosis (AK)
-  5. Benign Keratosis (BKL - Solar Lentigo / Seborrheic / Lichen-Planus)
-  6. Dermatofibroma (DF)
-  7. Vascular Lesion (VASC)
-  8. Squamous Cell Carcinoma (SCC)
+Measured on 660 test images (360 benign, 300 malignant):
 
----
+| Class | Precision | Recall | F1-score |
+|---|---|---|---|
+| Benign | 0.83 | 0.89 | 0.86 |
+| Malignant | 0.86 | 0.79 | 0.82 |
 
-## 🧠 Model Architecture & Methodology
+**Overall accuracy: 84%**
 
-Instead of relying on a single neural network architecture, this implementation employs an **Ensembled Feature Fusion Backbone Pipeline**.
-1. **Feature Extraction:** Images are simultaneously processed across varied architecture styles—specifically **EfficientNet (B0, B1, B2, B3)** for depth/resolution scaling efficiency, **ResNet50** for residual shortcut representations, and **VGG16** for simple localized patterns.
-2. **Concatenation Layer:** The structural feature maps generated across these individual networks are systematically joined together utilizing Keras functional APIs.
-3. **Pooling & Classification:** A `GlobalAveragePooling2D` layer flattens the multidimensional unified feature space. A dense classification head coupled with `Dropout` regularization calculates the probability distributions across the target skin disease classes using a `Softmax` output layer.
+## Dataset
 
----
+Images come from the ISIC (International Skin Imaging Collaboration) Archive.
 
-## 🛠️ Technology Stack & Dependencies
+| Split | Images |
+|---|---|
+| Train | 2,637 |
+| Test | 660 |
 
-* **Framework Engine:** TensorFlow 2.x / Keras Functional API
-* **Image Processing Pipeline:** OpenCV (`cv2`), PIL (`Image`), `ImageDataGenerator`
-* **Data Management & Arrays:** NumPy, Pandas
-* **Metrics Visualization:** Matplotlib, Seaborn
-* **Runtime Platform:** Google Colab Environment with GPU Accel enabled
+The dataset is not included in this repository. The notebook expects this folder layout in Google Drive:
 
----
+```
+MyDrive/isic_dataset/
+├── train/
+│   ├── benign/
+│   └── malignant/
+└── test/
+    ├── benign/
+    └── malignant/
+```
+
+## How it works
+
+1. **Preprocessing:** images are resized to 224 × 224 and pixel values are scaled to 0–1.
+2. **Augmentation (training images only):** rotation, zoom, shear and horizontal flips.
+3. **Feature extraction:** EfficientNet-B0 and VGG16, both pre-trained on ImageNet, with their layers frozen.
+4. **Feature fusion:** global average pooling on each network, then the two outputs are joined.
+5. **Classification:** dense layers (1024 and 128 units), dropout of 0.5, and one sigmoid output.
+6. **Training:** 20 epochs with the Adam optimizer and binary cross-entropy loss.
+
+## Tech stack
+
+Python, TensorFlow/Keras, Scikit-learn, NumPy, Pandas, Matplotlib, Seaborn, Google Colab (GPU)
+
+## How to run
+
+1. Open `Efficientnet_ipynb.ipynb` in Google Colab.
+2. Select a GPU: **Runtime → Change runtime type → GPU**.
+3. Put the dataset in Google Drive using the folder layout above.
+4. Run all the cells in order.
+
+## Limitations
+
+- The model missed about 21% of malignant images in the test set.
+- The test set was also used as validation data during training, so accuracy on new images may be lower.
+- It separates only benign and malignant images, not specific skin diseases.
